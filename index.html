@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Event Tracker</title>
+  <style>
+    :root {
+      --primary-color: #ff6b6b;
+      --secondary-color: #4ecdc4;
+      --accent-yellow: #ffe66d;
+      --bg-color: #f7f9fc;
+      --card-bg: #ffffff;
+      --text-dark: #2d3436;
+      --text-muted: #636e72;
+      --radius: 16px;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 8%;
+      background: var(--card-bg);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.6rem 1.2rem;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .nav-btn.active, .nav-btn:hover {
+      background-color: #ffe8e8;
+      color: var(--primary-color);
+    }
+
+    /* Container & Page Sections */
+    .container {
+      padding: 3rem 8%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 4rem 1rem;
+    }
+
+    .badge {
+      background: #e8faf8;
+      color: #10ac84;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      margin: 1.2rem 0;
+      color: var(--text-dark);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 2rem auto;
+    }
+
+    .hero-btns {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card-bg);
+      padding: 2.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      color: var(--text-dark);
+      font-size: 0.9rem;
+    }
+
+    input, select {
+      padding: 0.8rem 1rem;
+      border: 2px solid #edf2f7;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--secondary-color);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 0.8rem 1.6rem;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--secondary-color);
+      color: white;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-delete {
+      background: #ff7675;
+      color: white;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+    }
+
+    /* Tables */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #edf2f7;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: var(--text-muted);
+    }
+
+    /* Leaderboard & Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      font-size: 2.5rem;
+      color: var(--secondary-color);
+    }
+
+    .stat-card p {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .leader-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      border-left: 5px solid var(--secondary-color);
+    }
+
+    .leader-item:nth-child(1) { border-left-color: #ffd700; background: #fffdf0; }
+    .leader-item:nth-child(2) { border-left-color: #c0c0c0; }
+    .leader-item:nth-child(3) { border-left-color: #cd7f32; }
+
+    .rank {
+      font-weight: 800;
+      margin-right: 1rem;
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 400px;
+      box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="logo">🎉 TrackEvent</div>
+    <ul class="nav-links">
+      <li><a href="#home" class="nav-btn active">Home</a></li>
+      <li><a href="#register" class="nav-btn">New Entry</a></li>
+      <li><a href="#sections" class="nav-btn">Directory</a></li>
+      <li><a href="#dashboard" class="nav-btn">Dashboard</a></li>
+      <li><button id="auth-btn" class="btn btn-secondary" onclick="openLoginModal()">Login</button></li>
+    </ul>
+  </nav>
+
+  <!-- Login Modal Selection -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <h2>🔐 Select Login Type</h2>
+      <p style="margin: 1rem 0; color: var(--text-muted); font-size: 0.9rem;">Choose how you want to sign in to the platform.</p>
+      <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+        <button class="btn btn-primary" onclick="showAdminForm()">Admin Login</button>
+        <button class="btn btn-secondary" onclick="showStudentForm()">Student Login / Self-Registration</button>
+        <button class="btn" style="background:#edf2f7; color:var(--text-dark);" onclick="closeLoginModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal Form -->
+  <div id="admin-login-modal" class="modal">
+    <div class="modal-content">
+      <h2>🛠️ Admin Login</h2>
+      <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.9rem;">Credentials: admin / admin123</p>
+      <form id="admin-login-form">
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label for="admin-username">Username</label>
+          <input type="text" id="admin-username" required />
+        </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label for="admin-password">Password</label>
+          <input type="password" id="admin-password" required />
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Login</button>
+          <button type="button" class="btn" style="background:#edf2f7; flex:1;" onclick="closeLoginModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Student Login & Self-Service Modal -->
+  <div id="student-login-modal" class="modal">
+    <div class="modal-content">
+      <h2>🎓 Student Portal</h2>
+      <p style="margin-bottom: 1rem; color: var(--text-muted); font-size: 0.9rem;">Enter your exact full name to view or log your participation.</p>
+      <form id="student-login-form">
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+          <label for="student-login-name">Your Full Name</label>
+          <input type="text" id="student-login-name" placeholder="e.g., Alex Morgan" required />
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" class="btn btn-secondary" style="flex: 1;">Access Portal</button>
+          <button type="button" class="btn" style="background:#edf2f7; flex:1;" onclick="closeLoginModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- 1. Home Section -->
+    <section id="home" class="page-section active">
+      <div class="hero">
+        <span class="badge">✨ Campus Event System</span>
+        <h1>Track Student Participation Effortlessly</h1>
+        <p>Register entries, view section breakdowns, and track top event contributors in real time.</p>
+        <div class="hero-btns">
+          <button class="btn btn-primary" onclick="handleNewEntryClick()">Add Entry</button>
+          <button class="btn btn-secondary" onclick="openStudentModal()">Student Portal</button>
+          <button class="btn" style="background:#2d3436; color:white;" onclick="switchTab('dashboard')">View Leaderboard</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Student Entry Section -->
+    <section id="register" class="page-section">
+      <div class="card">
+        <h2>📝 Register Participation</h2>
+        <form id="entry-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="student-name">Student Full Name</label>
+              <input type="text" id="student-name" placeholder="e.g., Sarah Jenkins" required />
+            </div>
+
+            <div class="form-group">
+              <label for="event-name">Event Name</label>
+              <input type="text" id="event-name" placeholder="e.g., Annual Tech Symposium" required />
+            </div>
+
+            <div class="form-group">
+              <label for="department">Department / Class / Semester</label>
+              <input type="text" id="department" placeholder="e.g., BS Computer Science - Sem 4" required />
+            </div>
+
+            <div class="form-group">
+              <label for="role">Student Role</label>
+              <select id="role" required>
+                <option value="">Select Role...</option>
+                <option value="Organizer">Organizer / Host</option>
+                <option value="Participant">Participant / Competitor</option>
+                <option value="Volunteer">Volunteer</option>
+                <option value="Speaker">Speaker / Presenter</option>
+                <option value="Attendee">General Attendee</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Save Entry</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. Sections / Directory Section -->
+    <section id="sections" class="page-section">
+      <div class="card">
+        <div class="section-header">
+          <h2 id="directory-title">📂 Class & Department Directory</h2>
+          <div class="filter-box" id="filter-box-container">
+            <label for="section-filter">Filter Section: </label>
+            <select id="section-filter" onchange="renderDirectory()">
+              <option value="ALL">All Sections</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Event</th>
+                <th>Class / Department</th>
+                <th>Role</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="directory-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Dashboard Section -->
+    <section id="dashboard" class="page-section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3 id="stat-total-entries">0</h3>
+          <p>Total Registrations</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="stat-total-students">0</h3>
+          <p>Unique Students</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="stat-total-events">0</h3>
+          <p>Events Tracked</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🏆 Top 5 Most Active Students</h2>
+        <div id="leaderboard" class="leaderboard-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const defaultEntries = [
+      { id: 1, name: "Alex Morgan", event: "Hackathon 2026", department: "Computer Science - Sem 4", role: "Participant" },
+      { id: 2, name: "Sarah Jenkins", event: "Annual Tech Symposium", department: "Computer Science - Sem 4", role: "Organizer" },
+      { id: 3, name: "Alex Morgan", event: "Robotics Exhibition", department: "Computer Science - Sem 4", role: "Volunteer" },
+      { id: 4, name: "David Chen", event: "E-Sports Tournament", department: "Software Engineering - Sem 2", role: "Participant" },
+      { id: 5, name: "Sarah Jenkins", event: "UI/UX Workshop", department: "Computer Science - Sem 4", role: "Speaker" },
+      { id: 6, name: "Emma Watson", event: "Annual Tech Symposium", department: "Electrical Eng - Sem 6", role: "Volunteer" },
+      { id: 7, name: "Alex Morgan", event: "AI Summit", department: "Computer Science - Sem 4", role: "Speaker" }
+    ];
+
+    let entries = getStoredEntries();
+    let authState = { role: null, user: null }; // role can be null, 'admin', or 'student'
+
+    function getStoredEntries() {
+      const data = localStorage.getItem("campus_event_entries");
+      if (!data) {
+        localStorage.setItem("campus_event_entries", JSON.stringify(defaultEntries));
+        return defaultEntries;
+      }
+      return JSON.parse(data);
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem("campus_event_entries", JSON.stringify(entries));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setupNavigation();
+      setupFormSubmit();
+      setupAdminLoginForm();
+      setupStudentLoginForm();
+      updateAuthUI();
+      renderDirectory();
+      renderDashboard();
+    });
+
+    // Modal Control Helpers
+    function openLoginModal() {
+      if (authState.role) {
+        // Logout action
+        authState = { role: null, user: null };
+        updateAuthUI();
+        alert("Logged out successfully.");
+        document.getElementById("student-name").removeAttribute("readonly");
+        renderDirectory();
+        switchTab("home");
+      } else {
+        document.getElementById("login-modal").style.display = "flex";
+      }
+    }
+
+    function closeLoginModal() {
+      document.querySelectorAll(".modal").forEach(m => m.style.display = "none");
+    }
+
+    function showAdminForm() {
+      closeLoginModal();
+      document.getElementById("admin-login-modal").style.display = "flex";
+    }
+
+    function showStudentForm() {
+      closeLoginModal();
+      document.getElementById("student-login-modal").style.display = "flex";
+    }
+
+    function openStudentModal() {
+      showStudentForm();
+    }
+
+    function updateAuthUI() {
+      const authBtn = document.getElementById("auth-btn");
+      if (authState.role) {
+        authBtn.textContent = `Logout (${authState.role === 'admin' ? 'Admin' : authState.user})`;
+      } else {
+        authBtn.textContent = "Login";
+      }
+    }
+
+    // Admin Authentication Setup
+    function setupAdminLoginForm() {
+      document.getElementById("admin-login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const user = document.getElementById("admin-username").value;
+        const pass = document.getElementById("admin-password").value;
+
+        if (user === "admin" && pass === "admin123") {
+          authState = { role: "admin", user: "Administrator" };
+          updateAuthUI();
+          closeLoginModal();
+          alert("Admin login successful!");
+          document.getElementById("student-name").removeAttribute("readonly");
+          renderDirectory();
+        } else {
+          alert("Invalid admin credentials!");
+        }
+      });
+    }
+
+    // Student Login Setup
+    function setupStudentLoginForm() {
+      document.getElementById("student-login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const studentNameInput = document.getElementById("student-login-name").value.trim();
+        if (!studentNameInput) return;
+
+        authState = { role: "student", user: studentNameInput };
+        updateAuthUI();
+        closeLoginModal();
+        alert(`Welcome, ${studentNameInput}! You can now view your logs or register your participation.`);
+        
+        // Auto-fill and lock student name field on the registration form
+        const nameField = document.getElementById("student-name");
+        nameField.value = studentNameInput;
+        nameField.setAttribute("readonly", "true");
+
+        switchTab("sections");
+      });
+    }
+
+    function handleNewEntryClick() {
+      if (!authState.role) {
+        alert("Please log in first to add an entry.");
+        openLoginModal();
+      } else {
+        if (authState.role === 'student') {
+          const nameField = document.getElementById("student-name");
+          nameField.value = authState.user;
+          nameField.setAttribute("readonly", "true");
+        }
+        switchTab("register");
+      }
+    }
+
+    // Navigation Handling
+    function setupNavigation() {
+      const links = document.querySelectorAll(".nav-links a");
+      links.forEach(link => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const targetId = link.getAttribute("href").replace("#", "");
+
+          if (targetId === "register" && !authState.role) {
+            alert("Please log in to add entries.");
+            openLoginModal();
+            return;
+          }
+
+          switchTab(targetId);
+        });
+      });
+    }
+
+    function switchTab(targetId) {
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-links a").forEach(link => link.classList.remove("active"));
+
+      const targetSection = document.getElementById(targetId);
+      if (targetSection) targetSection.classList.add("active");
+
+      const activeLink = document.querySelector(`.nav-links a[href="#${targetId}"]`);
+      if (activeLink) activeLink.classList.add("active");
+
+      if (targetId === "sections") renderDirectory();
+      if (targetId === "dashboard") renderDashboard();
+    }
+
+    // Entry Form Logic
+    function setupFormSubmit() {
+      const form = document.getElementById("entry-form");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        if (!authState.role) {
+          alert("You must be logged in to save entries.");
+          return;
+        }
+
+        const nameVal = authState.role === 'student' ? authState.user : document.getElementById("student-name").value.trim();
+
+        const newEntry = {
+          id: Date.now(),
+          name: nameVal,
+          event: document.getElementById("event-name").value.trim(),
+          department: document.getElementById("department").value.trim(),
+          role: document.getElementById("role").value
+        };
+
+        entries.push(newEntry);
+        saveEntries(entries);
+        form.reset();
+
+        if (authState.role === 'student') {
+          document.getElementById("student-name").value = authState.user;
+          document.getElementById("student-name").setAttribute("readonly", "true");
+        }
+
+        alert("Participation entry saved successfully!");
+        switchTab("sections");
+      });
+    }
+
+    // Render Directory Section based on user role
+    function renderDirectory() {
+      const tbody = document.getElementById("directory-tbody");
+      const filterBoxContainer = document.getElementById("filter-box-container");
+      const directoryTitle = document.getElementById("directory-title");
+      const filterSelect = document.getElementById("section-filter");
+
+      let filtered = entries;
+
+      if (authState.role === 'student') {
+        // Students can only view their own records
+        filtered = entries.filter(e => e.name.toLowerCase() === authState.user.toLowerCase());
+        directoryTitle.textContent = `📂 My Participation Records (${authState.user})`;
+        filterBoxContainer.style.display = "none";
+      } else {
+        // Admin or guests can view everything with department filters
+        directoryTitle.textContent = `📂 Class & Department Directory`;
+        filterBoxContainer.style.display = "block";
+
+        const selectedFilter = filterSelect.value;
+        const departments = [...new Set(entries.map(item => item.department))];
+        filterSelect.innerHTML = `<option value="ALL">All Sections</option>` + 
+          departments.map(d => `<option value="${d}" ${d === selectedFilter ? 'selected' : ''}>${d}</option>`).join("");
+
+        filtered = selectedFilter === "ALL" 
+          ? entries 
+          : entries.filter(e => e.department === selectedFilter);
+      }
+
+      tbody.innerHTML = filtered.length === 0 ? `
+        <tr>
+          <td colspan="5" style="text-align:center; color: var(--text-muted);">No records found.</td>
+        </tr>
+      ` : filtered.map(item => `
+        <tr>
+          <td><strong>${item.name}</strong></td>
+          <td>${item.event}</td>
+          <td>${item.department}</td>
+          <td><span class="badge" style="background:#eef2ff; color:#4f46e5;">${item.role}</span></td>
+          <td>
+            ${authState.role === 'admin' || (authState.role === 'student' && item.name.toLowerCase() === authState.user.toLowerCase()) 
+              ? `<button class="btn btn-delete" onclick="deleteEntry(${item.id})">Delete</button>` 
+              : `<span style="color: var(--text-muted); font-size:0.85rem;">Read-only</span>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function deleteEntry(id) {
+      if (!authState.role) {
+        alert("You must be logged in to delete entries.");
+        return;
+      }
+      if (confirm("Are you sure you want to delete this entry?")) {
+        entries = entries.filter(item => item.id !== id);
+        saveEntries(entries);
+        renderDirectory();
+      }
+    }
+
+    // Render Dashboard & Leaderboard
+    function renderDashboard() {
+      document.getElementById("stat-total-entries").textContent = entries.length;
+      document.getElementById("stat-total-students").textContent = new Set(entries.map(e => e.name)).size;
+      document.getElementById("stat-total-events").textContent = new Set(entries.map(e => e.event)).size;
+
+      const studentCounts = {};
+      entries.forEach(e => {
+        studentCounts[e.name] = (studentCounts[e.name] || 0) + 1;
+      });
+
+      const sortedStudents = Object.keys(studentCounts)
+        .map(name => ({ name, count: studentCounts[name] }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
+
+      const leaderboard = document.getElementById("leaderboard");
+      leaderboard.innerHTML = sortedStudents.map((student, index) => `
+        <div class="leader-item">
+          <div>
+            <span class="rank">#${index + 1}</span>
+            <strong>${student.name}</strong>
+          </div>
+          <div>
+            <strong>${student.count} Event${student.count > 1 ? 's' : ''}</strong>
+          </div>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
